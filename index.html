@@ -59,6 +59,9 @@ nav{flex-wrap:wrap}
 .stk span{background:var(--card);border-radius:18px;padding:6px 10px;border:3px solid var(--soft)}
 .stk .empty{opacity:.3;filter:grayscale(1)}
 .tiny{font:inherit;font-size:.85rem;background:none;border:0;text-decoration:underline;color:var(--ink);opacity:.6;cursor:pointer}
+.weeks{display:flex;gap:8px;justify-content:center;margin:8px 0}
+.weeks button{font:inherit;font-size:1.2rem;font-weight:700;border:0;border-radius:999px;padding:10px 22px;background:var(--soft);color:var(--ink);cursor:pointer;min-height:48px}
+.weeks button.on{background:var(--pink);color:#fff}
 </style>
 </head>
 <body>
@@ -81,6 +84,7 @@ nav{flex-wrap:wrap}
   <!-- PAGE 2: WORD BANK -->
   <section id="words" class="page">
     <h1>My Words</h1>
+    <div class="weeks"><button data-w="1" onclick="setWeek(1)">Week 1</button><button data-w="2" onclick="setWeek(2)">Week 2</button></div>
     <p>Tap a picture to hear the word! 👂</p>
     <div class="grid" id="grid"></div>
     <button class="btn" onclick="go('play')">🎮 Let’s Play!</button>
@@ -89,6 +93,7 @@ nav{flex-wrap:wrap}
   <!-- PAGE 3: GAME -->
   <section id="play" class="page">
     <h1>Spell It!</h1>
+    <div class="weeks"><button data-w="1" onclick="setWeek(1)">Week 1</button><button data-w="2" onclick="setWeek(2)">Week 2</button></div>
     <div class="stars" id="stars"></div>
     <div class="stage">
       <div id="pic" class="big"></div>
@@ -103,7 +108,12 @@ nav{flex-wrap:wrap}
 <footer class="brand">Made with ❤️ by Onei<b>Tech</b></footer>
 
 <script>
-const WORDS=[["hug","🤗"],["hill","⛰️"],["ham","🍖"],["jug","🏺"],["jig","💃"],["jam","🍓"],["jet","✈️"],["fly","🪰"],["plane","🛩️"],["jar","🫙"]];
+// ✏️ EACH WEEK: add  3:[["word","emoji"],...]  here, plus a "Week 3" button in the two .weeks boxes
+const WEEKS={
+  1:[["hug","🤗"],["hill","⛰️"],["ham","🍖"],["jug","🏺"],["jig","💃"],["jam","🍓"],["jet","✈️"],["fly","🪰"],["plane","🛩️"],["jar","🫙"]],
+  2:[["kit","🧰"],["look","👀"],["leg","🦵"],["love","❤️"],["let","✅"],["little","🤏"],["man","👨"],["mop","🧹"],["moon","🌙"],["map","🗺️"]]
+};
+let WORDS=WEEKS[1];
 const COLORS=["#ff6fa5","#3aa0ff","#3ec97a","#ff9f2e","#8a5cf6"];
 let idx=0,pos=0,stars=0,done=false;
 const $=id=>document.getElementById(id);
@@ -125,14 +135,25 @@ function go(p){
   if(p==='play'&&!$('slots').children.length)start();
   window.scrollTo(0,0);
 }
-/* Word bank */
-shuffle(WORDS).forEach(([w,e])=>{
-  const b=document.createElement('button');
-  b.className='card';
-  b.innerHTML='<div class="em">'+e+'</div><div class="w">'+w+'</div>';
-  b.onclick=()=>{say(w);b.classList.remove('bounce');void b.offsetWidth;b.classList.add('bounce')};
-  $('grid').appendChild(b);
-});
+/* Word bank + week switcher */
+let week=1;
+function renderBank(){
+  $('grid').innerHTML='';
+  shuffle(WORDS).forEach(([w,e])=>{
+    const b=document.createElement('button');
+    b.className='card';
+    b.innerHTML='<div class="em">'+e+'</div><div class="w">'+w+'</div>';
+    b.onclick=()=>{say(w);b.classList.remove('bounce');void b.offsetWidth;b.classList.add('bounce')};
+    $('grid').appendChild(b);
+  });
+}
+function setWeek(n){
+  week=n;WORDS=WEEKS[n];
+  document.querySelectorAll('.weeks button').forEach(b=>b.classList.toggle('on',+b.dataset.w===n));
+  renderBank();
+  if($('play').classList.contains('on'))start();else $('slots').innerHTML='';
+}
+setWeek(1);
 /* Game */
 function start(){GAME=shuffle(WORDS);idx=0;stars=0;load()}
 function load(){
